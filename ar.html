@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Cuban Links Undeniable - Point your camera at the cover</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#000;font-family:Impact,Arial Black,sans-serif;overflow:hidden}
+  #start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+         background:radial-gradient(circle,#2a0000 0%,#000 70%);color:#fff;text-align:center;padding:24px}
+  #start h1{margin:0;font-size:34px;letter-spacing:1px}
+  #start p{margin:0;font-family:Arial,sans-serif;font-size:16px;opacity:.85;max-width:320px}
+  .btn{display:inline-block;background:#d10000;color:#fff;border:4px solid #fff;border-radius:14px;padding:16px 28px;
+       font-size:24px;text-decoration:none;cursor:pointer;font-family:inherit}
+  #hud{position:fixed;left:0;right:0;bottom:22px;z-index:10;display:none;flex-direction:column;align-items:center;gap:10px}
+  #song{color:#fff;font-size:22px;text-shadow:0 2px 6px #000}
+  #hint{position:fixed;top:16px;left:0;right:0;z-index:10;text-align:center;color:#fff;font-family:Arial,sans-serif;
+        font-size:15px;text-shadow:0 1px 4px #000;display:none}
+  .credit{position:fixed;bottom:4px;right:8px;z-index:10;color:#fff;font:11px Arial;opacity:.7}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>CUBAN LINKS UNDENIABLE</h1>
+  <p>Tap start, then point your camera at any Cuban Link single cover (on Spotify, Apple Music, a poster, or a friend's phone).</p>
+  <button class="btn" id="go">TAP TO START</button>
+  <a target="_top" class="btn" style="font-size:18px;padding:10px 18px;background:#111" href="https://kronic-admin.itch.io/cuban-links-undeniable-beta?secret=4mtt6hcS0c32aWPjoUL07hBGC9w">JUST PLAY THE GAME</a>
+</div>
+<div id="hint">Point at a Cuban Link cover…</div>
+<div id="hud">
+  <div id="song"></div>
+  <a target="_top" class="btn" href="https://kronic-admin.itch.io/cuban-links-undeniable-beta?secret=4mtt6hcS0c32aWPjoUL07hBGC9w">🎮 PLAY THE GAME</a>
+</div>
+<div class="credit">EXECUTIVE PRODUCER @KRONICCARE</div>
+
+<a-scene id="scene" mindar-image="imageTargetSrc: targets.mind; maxTrack: 1; uiScanning: no; uiLoading: no; autoStart: false"
+         color-space="sRGB" renderer="colorManagement: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-assets id="assets"></a-assets>
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+</a-scene>
+
+<script>
+const SONGS = [
+  ["1-maria-maria","Maria Maria"],["2-abusadora","Abusadora"],["3-miami","Miami"],
+  ["4-new-york-new-york","New York, New York"],["5-im-human-too","I'm Human Too"],
+  ["6-ride-out","Ride Out"],["7-ayo","Ayo (Where Did Everybody Go)"]
+];
+const scene = document.getElementById('scene'), assets = document.getElementById('assets');
+const hud = document.getElementById('hud'), songEl = document.getElementById('song'), hint = document.getElementById('hint');
+SONGS.forEach(([id,name],i)=>{
+  const v=document.createElement('video');
+  Object.assign(v,{id:'v'+i,src:'clips/'+id+'.mp4',loop:true,playsInline:true,preload:'auto',crossOrigin:'anonymous'});
+  v.setAttribute('webkit-playsinline','');
+  assets.appendChild(v);
+  const e=document.createElement('a-entity');
+  e.setAttribute('mindar-image-target','targetIndex: '+i);
+  const plane=document.createElement('a-video');
+  plane.setAttribute('src','#v'+i); plane.setAttribute('width','1'); plane.setAttribute('height','1'); plane.setAttribute('position','0 0 0.01');
+  e.appendChild(plane); scene.appendChild(e);
+  e.addEventListener('targetFound',()=>{ v.play(); songEl.textContent='Cuban Link - '+name; hud.style.display='flex'; hint.style.display='none'; });
+  e.addEventListener('targetLost',()=>{ v.pause(); hint.style.display='block'; });
+});
+document.getElementById('go').addEventListener('click',async()=>{
+  // unlock all videos with the user's tap so sound can play later
+  for(const v of assets.querySelectorAll('video')){ try{ await v.play(); v.pause(); v.currentTime=0; }catch(e){} }
+  document.getElementById('start').style.display='none'; hint.style.display='block';
+  scene.systems['mindar-image-system'].start();
+});
+</script>
+</body>
+</html>
